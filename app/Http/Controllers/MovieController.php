@@ -16,18 +16,19 @@ class MovieController extends Controller
     public function index()
     {
 
-        $query = Movie::latest();
+        $query = Movie::with('category')->latest();
         if (request('search')) {
             $query->where('judul', 'like', '%' . request('search') . '%')
                 ->orWhere('sinopsis', 'like', '%' . request('search') . '%');
         }
-        $movies = $query->paginate(6)->withQueryString();
+        $movies = $query->paginate(6);
+        $movies->appends(request()->query());
         return view('homepage', compact('movies'));
     }
 
     public function detail($id)
     {
-        $movie = Movie::find($id);
+        $movie = Movie::with('category')->findOrFail($id);
         return view('detail', compact('movie'));
     }
 
@@ -57,8 +58,7 @@ class MovieController extends Controller
         }
 
         $randomName = Str::uuid()->toString();
-        // $fileExtension = $request->file('foto_sampul')->getClientOriginalExtension();
-        $fileExtension = 'jpg';
+        $fileExtension = $request->file('foto_sampul')->getClientOriginalExtension();
         $fileName = $randomName . '.' . $fileExtension;
 
         // Simpan file foto ke folder public/images
@@ -79,13 +79,13 @@ class MovieController extends Controller
 
     public function data()
     {
-        $movies = Movie::latest()->paginate(10);
+        $movies = Movie::with('category')->latest()->paginate(10);
         return view('data-movies', compact('movies'));
     }
 
     public function form_edit($id)
     {
-        $movie = Movie::find($id);
+        $movie = Movie::findOrFail($id);
         $categories = Category::all();
         return view('form-edit', compact('movie', 'categories'));
     }
@@ -104,7 +104,7 @@ class MovieController extends Controller
 
         // Jika validasi gagal, kembali ke halaman edit dengan pesan kesalahan
         if ($validator->fails()) {
-            return redirect("/movies/edit/{$id}")
+            return redirect("/movies/{$id}/edit")
                 ->withErrors($validator)
                 ->withInput();
         }
@@ -149,10 +149,8 @@ class MovieController extends Controller
         return redirect('/movies/data')->with('success', 'Data berhasil diperbarui');
     }
 
-    public function delete($id)
+    public function delete(Movie $movie)
     {
-        $movie = Movie::findOrFail($id);
-
         // Delete the movie's photo if it exists
         if (File::exists(public_path('images/' . $movie->foto_sampul))) {
             File::delete(public_path('images/' . $movie->foto_sampul));
