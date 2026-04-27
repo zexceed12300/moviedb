@@ -2,8 +2,9 @@
 
 namespace App\Services;
 
-use App\Models\Category;
 use App\Models\Movie;
+use App\Repositories\CategoryRepositoryInterface;
+use App\Repositories\MovieRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
@@ -12,18 +13,15 @@ use Illuminate\Support\Str;
 
 class MovieService
 {
+    public function __construct(
+        private readonly MovieRepositoryInterface $movieRepository,
+        private readonly CategoryRepositoryInterface $categoryRepository
+    ) {
+    }
+
     public function getHomepageMovies(?string $search, array $queryParams = []): LengthAwarePaginator
     {
-        $query = Movie::with('category')->latest();
-
-        if ($search) {
-            $query->where(function ($movieQuery) use ($search) {
-                $movieQuery->where('judul', 'like', '%' . $search . '%')
-                    ->orWhere('sinopsis', 'like', '%' . $search . '%');
-            });
-        }
-
-        $movies = $query->paginate(6);
+        $movies = $this->movieRepository->paginateHomepage($search, 6);
         $movies->appends($queryParams);
 
         return $movies;
@@ -31,22 +29,22 @@ class MovieService
 
     public function getMovieDetail(string $id): Movie
     {
-        return Movie::with('category')->findOrFail($id);
+        return $this->movieRepository->findDetailById($id);
     }
 
     public function getMoviesData(): LengthAwarePaginator
     {
-        return Movie::with('category')->latest()->paginate(10);
+        return $this->movieRepository->paginateData(10);
     }
 
     public function getMovieForEdit(string $id): Movie
     {
-        return Movie::findOrFail($id);
+        return $this->movieRepository->findById($id);
     }
 
     public function getAllCategories(): Collection
     {
-        return Category::all();
+        return $this->categoryRepository->all();
     }
 
     public function createMovie(array $validatedData, UploadedFile $coverImage): void
@@ -56,12 +54,12 @@ class MovieService
         $moviePayload = collect($validatedData)->except('foto_sampul')->all();
         $moviePayload['foto_sampul'] = $fileName;
 
-        Movie::create($moviePayload);
+        $this->movieRepository->create($moviePayload);
     }
 
     public function updateMovie(string $id, array $validatedData, ?UploadedFile $coverImage = null): void
     {
-        $movie = Movie::findOrFail($id);
+        $movie = $this->movieRepository->findById($id);
         $moviePayload = collect($validatedData)->except('foto_sampul')->all();
 
         if ($coverImage) {
@@ -70,13 +68,14 @@ class MovieService
             $moviePayload['foto_sampul'] = $fileName;
         }
 
-        $movie->update($moviePayload);
+        $this->movieRepository->update($movie, $moviePayload);
     }
 
-    public function deleteMovie(Movie $movie): void
+    public function deleteMovie(string $id): void
     {
+        $movie = $this->movieRepository->findById($id);
         $this->deleteCoverImage($movie->foto_sampul);
-        $movie->delete();
+        $this->movieRepository->delete($movie);
     }
 
     private function storeCoverImage(UploadedFile $coverImage): string

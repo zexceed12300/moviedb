@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreMovieRequest;
 use App\Http\Requests\UpdateMovieRequest;
-use App\Models\Movie;
 use App\Services\MovieService;
 use Illuminate\Http\Request;
 
@@ -64,7 +63,7 @@ class MovieController extends Controller
         return redirect('/movies/data')->with('success', 'Data berhasil diperbarui');
     }
 
-    public function delete(Movie $movie)
+    public function delete(string $movie)
     {
         $this->movieService->deleteMovie($movie);
 
