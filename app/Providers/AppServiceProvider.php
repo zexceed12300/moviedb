@@ -2,10 +2,10 @@
 
 namespace App\Providers;
 
+use App\Interfaces\CategoryRepositoryInterface;
+use App\Interfaces\MovieRepositoryInterface;
 use App\Repositories\CategoryRepository;
-use App\Repositories\CategoryRepositoryInterface;
 use App\Repositories\MovieRepository;
-use App\Repositories\MovieRepositoryInterface;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 

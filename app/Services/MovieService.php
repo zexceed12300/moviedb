@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
+use App\Interfaces\CategoryRepositoryInterface;
+use App\Interfaces\MovieRepositoryInterface;
 use App\Models\Movie;
-use App\Repositories\CategoryRepositoryInterface;
-use App\Repositories\MovieRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;

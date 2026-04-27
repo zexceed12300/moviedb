@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Interfaces\MovieRepositoryInterface;
 use App\Models\Movie;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
