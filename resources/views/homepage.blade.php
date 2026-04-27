@@ -1,14 +1,10 @@
-@extends('layout.template')
+@extends('layouts.app')
 
 @section('title', 'Homepage')
 
 @section('content')
 
-@if (session('success'))
-    <div class="alert alert-success">
-        {{ session('success') }}
-    </div>    
-@endif
+@include('partials.alerts.success')
 
 <h1>Popular Movie</h1>
 <div class="row">

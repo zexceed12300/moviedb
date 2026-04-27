@@ -1,8 +1,10 @@
-@extends('layout.template')
+@extends('layouts.app')
 
 @section('title', 'Data Movie')
 
 @section('content')
+
+@include('partials.alerts.success')
 
 <h1>Data-Movie</h1>
 <table class="table table-hover">
